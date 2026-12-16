@@ -102,8 +102,43 @@ app.get("/api/limited", async (req, res) => {
   }
 });
 
+// 2. THROTTLING ENDPOINT (Traffic Shaping / Leaky Bucket Queue)
+let nextAvailableTime = Date.now();
+const SPACING_MS = 1500; // Process 1 request every 1.5 seconds globally
+const MAX_QUEUE_DELAY_MS = 10000; // Shed load if backlog exceeds 10 seconds
+
+app.get("/api/throttled", async (req, res) => {
+  const userId = getUserId(req);
+  const now = Date.now();
+  const scheduledTime = Math.max(now, nextAvailableTime);
+  const delay = scheduledTime - now;
+
+  if (delay > MAX_QUEUE_DELAY_MS) {
+    stats.shed++;
+    console.log(`[503 SHED] User: ${userId} | Queue backlog ${(delay / 1000).toFixed(1)}s > 10s`);
+    return res.status(503).json({
+      status: "503 Queue Full",
+      message: "Server queue saturated (>10s backlog). Try again shortly.",
+    });
+  }
+
+  nextAvailableTime = scheduledTime + SPACING_MS;
+  stats.queued++;
+  console.log(`[THROTTLED] User: ${userId} | Queued for ${delay}ms (in queue: ${stats.queued})`);
+
+  await new Promise((resolve) => setTimeout(resolve, delay));
+  stats.queued--;
+
+  return res.json({
+    status: "200 OK (Throttled)",
+    message: `Processed after waiting ${(delay / 1000).toFixed(1)}s in queue`,
+    delayMs: delay,
+  });
+});
+
 app.get("/api/stats", (_req, res) => {
-  res.json(stats);
+  const queueBacklogMs = Math.max(0, nextAvailableTime - Date.now());
+  res.json({ ...stats, queueBacklogMs });
 });
 
 app.listen(PORT, "0.0.0.0", () => {
