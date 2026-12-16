@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rate Limit vs Throttle Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      max-width: 520px;
+      margin: 1.5rem auto;
+      padding: 0 1rem 2rem;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    h1 {
+      margin: 0 0 0.35rem;
+      font-size: 1.5rem;
+    }
+    .sub {
+      margin: 0 0 1rem;
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat {
+      background: #1e293b;
+      border-radius: 8px;
+      padding: 8px 6px;
+      text-align: center;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .stat strong {
+      display: block;
+      font-size: 16px;
+      margin-top: 2px;
+      color: #f8fafc;
+    }
+    input, button {
+      width: 100%;
+      padding: 13px 14px;
+      margin: 6px 0;
+      border-radius: 8px;
+      border: none;
+      font-size: 16px;
+    }
+    input {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+    }
+    button {
+      font-weight: 700;
+      cursor: pointer;
+      color: #ffffff;
+      transition: opacity 0.15s ease, transform 0.05s ease;
+    }
+    button:active {
+      transform: scale(0.99);
+    }
+    .btn-limit {
+      background: #dc382d;
+    }
+    .btn-throttle {
+      background: #2563eb;
+    }
+    .btn-clear {
+      background: #1e293b;
+      color: #cbd5e1;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 9px 12px;
+    }
+    #log {
+      background: #020617;
+      border: 1px solid #1e293b;
+      padding: 12px;
+      border-radius: 8px;
+      height: 270px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-top: 10px;
+    }
+    .log-row {
+      padding: 3px 0;
+      border-bottom: 1px solid #0f172a;
+    }
+  </style>
+</head>
+<body>
+  <h1>Live Traffic Lab</h1>
+  <p class="sub">CSEC-ASTU DEV • Rate Limiting (Arcjet) vs. Throttling (Queue)</p>
+
+  <div class="stats">
+    <div class="stat">Allowed<strong id="s-allowed">0</strong></div>
+    <div class="stat">429 Blocked<strong id="s-blocked">0</strong></div>
+    <div class="stat">In Queue<strong id="s-queued">0</strong></div>
+    <div class="stat">503 Shed<strong id="s-shed">0</strong></div>
+  </div>
+
+  <input id="user" placeholder="Enter your name (e.g., Jaleta)" autocomplete="off" />
+  <button class="btn-limit" onclick="hit('/api/limited')">1. Hit Rate-Limited API (Arcjet)</button>
+  <button class="btn-throttle" onclick="hit('/api/throttled')">2. Hit Throttled API (Queue)</button>
+  <button class="btn-clear" onclick="document.getElementById('log').innerHTML = ''">Clear Log</button>
+
+  <div id="log"></div>
+
+  <script>
+    const log = document.getElementById("log");
+
+    async function refreshStats() {
+      try {
+        const res = await fetch("/api/stats");
+        if (!res.ok) return;
+        const s = await res.json();
+        document.getElementById("s-allowed").textContent = s.allowed;
+        document.getElementById("s-blocked").textContent = s.blocked;
+        document.getElementById("s-queued").textContent = s.queued;
+        document.getElementById("s-shed").textContent = s.shed;
+      } catch {}
+    }
+
+    async function hit(path) {
+      const user = document.getElementById("user").value.trim() || "anon";
+      const t0 = performance.now();
+      const row = document.createElement("div");
+      row.className = "log-row";
+      row.style.color = "#94a3b8";
+      row.textContent = `Sending ${path}...`;
+      log.prepend(row);
+
+      try {
+        const res = await fetch(`${path}?user=${encodeURIComponent(user)}`);
+        const data = await res.json();
+        const ms = Math.round(performance.now() - t0);
+        if (res.ok) {
+          row.style.color = ms >= 1000 ? "#fbbf24" : "#4ade80";
+        } else {
+          row.style.color = "#f87171";
+        }
+        row.textContent = `[${res.status}] (${ms}ms) ${data.message}`;
+      } catch {
+        row.style.color = "#f87171";
+        row.textContent = "Network error";
+      }
+      refreshStats();
+    }
+
+    refreshStats();
+    setInterval(refreshStats, 2000);
+  </script>
+</body>
+</html>

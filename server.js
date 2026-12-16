@@ -1,6 +1,10 @@
 import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import express from "express";
 import arcjet, { tokenBucket } from "@arcjet/node";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // Load .env if present (Node 20.12+ / 26 native support)
 try {
@@ -11,6 +15,8 @@ try {
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
+
+app.use(express.static(path.join(__dirname, "public")));
 
 if (!process.env.ARCJET_KEY) {
   console.warn("[WARN] ARCJET_KEY is not set. /api/limited will fail open until configured.");
