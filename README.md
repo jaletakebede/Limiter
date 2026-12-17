@@ -38,11 +38,11 @@ public/index.html             # Live Traffic Lab UI
 src/
 ├── config/
 │   ├── env.js                # Loads .env while preserving CLI env overrides
-│   └── arcjet.js             # Arcjet client & Token Bucket rule (capacity: 5, 1 token / 10s)
+│   └── arcjet.js             # Arcjet clients: Token Bucket, Fixed Window, Sliding Window
 ├── limiters/
 │   └── leakyBucket.js        # Leaky Bucket queue scheduler (1.5s spacing, 10s max backlog)
 ├── routes/
-│   ├── limited.js            # GET /api/limited  (Rate Limiting -> 429)
+│   ├── limited.js            # Reusable Arcjet router (/api/limited, /api/fixed, /api/sliding)
 │   ├── throttled.js          # GET /api/throttled (Throttling -> delay / 503)
 │   └── stats.js              # GET /api/stats    (Live counters)
 ├── state/
@@ -55,6 +55,8 @@ src/
 
 - `GET /` — Mobile-friendly Live Traffic Lab UI
 - `GET /api/limited?user=<name>` — Arcjet `tokenBucket` (`capacity: 5`, `refillRate: 1`, `interval: 10s`, keyed by `userId`) returning `429` + `Retry-After` & `X-RateLimit-*` headers when empty
+- `GET /api/fixed?user=<name>` — Arcjet `fixedWindow` (`max: 5`, `window: 15s`, keyed by `userId`) resetting all 5 requests at window rollover
+- `GET /api/sliding?user=<name>` — Arcjet `slidingWindow` (`max: 5`, `interval: 15s`, keyed by `userId`) smoothing boundary spikes
 - `GET /api/throttled?user=<name>` — Global leaky-bucket queue spacing requests by `1500ms`, shedding with `503` if queue backlog exceeds `10s`
 - `GET /api/stats` — Live counters (`allowed`, `blocked`, `queued`, `shed`, `queueBacklogMs`)
 

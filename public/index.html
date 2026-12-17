@@ -915,8 +915,98 @@
                 </svg>
               </span>
               <span>
-                <div class="action-title">Rate-Limited API</div>
-                <div class="action-sub">Arcjet Token Bucket (429)</div>
+                <div class="action-title">Token Bucket</div>
+                <div class="action-sub">Arcjet Rate-Limited (429)</div>
+              </span>
+            </span>
+            <svg class="action-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="action-wrap">
+          <div class="action-tooltip" role="tooltip">
+            <div class="tooltip-head">
+              <span>Fixed Window Counter</span>
+              <span class="tooltip-tag limit">Rigid Window • 429</span>
+            </div>
+            <div class="tooltip-rows">
+              <div class="tooltip-row">
+                <span class="tooltip-k">Window limit</span>
+                <span class="tooltip-v">5 requests / 15s</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-k">Reset behavior</span>
+                <span class="tooltip-v">Resets all 5 at window end</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-k">Trade-off</span>
+                <span class="tooltip-v">2× edge spike at boundary</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-k">Window scope</span>
+                <span class="tooltip-v">Per user (userId)</span>
+              </div>
+            </div>
+          </div>
+          <button class="action-btn secondary" onclick="hit('/api/fixed')">
+            <span class="action-left">
+              <span class="action-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <path d="M12 4v16"></path>
+                </svg>
+              </span>
+              <span>
+                <div class="action-title">Fixed Window</div>
+                <div class="action-sub">Arcjet Fixed Window (429)</div>
+              </span>
+            </span>
+            <svg class="action-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="action-wrap">
+          <div class="action-tooltip" role="tooltip">
+            <div class="tooltip-head">
+              <span>Sliding Window Counter</span>
+              <span class="tooltip-tag limit">Rolling • 429</span>
+            </div>
+            <div class="tooltip-rows">
+              <div class="tooltip-row">
+                <span class="tooltip-k">Rolling limit</span>
+                <span class="tooltip-v">5 requests / 15s interval</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-k">Boundary fix</span>
+                <span class="tooltip-v">Weights prev + curr window</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-k">Benefit</span>
+                <span class="tooltip-v">Smooths edge stampedes</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-k">Window scope</span>
+                <span class="tooltip-v">Per user (userId)</span>
+              </div>
+            </div>
+          </div>
+          <button class="action-btn secondary" onclick="hit('/api/sliding')">
+            <span class="action-left">
+              <span class="action-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="M12 7v5l3 3"></path>
+                </svg>
+              </span>
+              <span>
+                <div class="action-title">Sliding Window</div>
+                <div class="action-sub">Arcjet Sliding Window (429)</div>
               </span>
             </span>
             <svg class="action-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -994,7 +1084,7 @@
         </div>
         <div class="stream-body" id="log">
           <div class="stream-empty" id="stream-empty">
-            Click Rate-Limited API or Throttled API to stream live responses...
+            Click any algorithm card above to stream live responses...
           </div>
         </div>
       </div>
@@ -1010,9 +1100,19 @@
       </div>
       <div class="info-grid">
         <div class="info-card">
-          <h2>Rate-Limited API (Arcjet Token Bucket)</h2>
+          <h2>Token Bucket (Arcjet)</h2>
           <p>Allows a burst of 5 requests per user, refilling 1 token every 10 seconds. Excess requests fail fast with HTTP <code>429</code> and <code>Retry-After</code> headers.</p>
           <div class="code-line">GET /api/limited?user=Jaa</div>
+        </div>
+        <div class="info-card">
+          <h2>Fixed Window (Arcjet)</h2>
+          <p>Allows 5 requests inside a rigid 15-second bucket. All 5 tokens reset at once when the clock window rolls over (susceptible to boundary spikes).</p>
+          <div class="code-line">GET /api/fixed?user=Jaa</div>
+        </div>
+        <div class="info-card">
+          <h2>Sliding Window (Arcjet)</h2>
+          <p>Allows 5 requests over a rolling 15-second interval by weighting the previous and current windows—eliminating fixed-window edge spikes.</p>
+          <div class="code-line">GET /api/sliding?user=Jaa</div>
         </div>
         <div class="info-card">
           <h2>Throttled API (Leaky Bucket Queue)</h2>
@@ -1101,7 +1201,7 @@
       const empty = document.createElement("div");
       empty.className = "stream-empty";
       empty.id = "stream-empty";
-      empty.textContent = "Click Rate-Limited API or Throttled API to stream live responses...";
+      empty.textContent = "Click any algorithm card above to stream live responses...";
       log.appendChild(empty);
     }
 
