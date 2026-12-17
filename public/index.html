@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Live Traffic Lab — CSEC-ASTU DEV</title>
+  <link rel="icon" type="image/png" href="/logo.png" />
   <style>
     :root {
       color-scheme: dark;
@@ -113,6 +114,17 @@
       color: var(--text);
       white-space: nowrap;
       text-decoration: none;
+    }
+
+    .brand-logo {
+      height: 26px;
+      width: auto;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    html[data-theme="light"] .brand-logo {
+      filter: invert(1);
     }
 
     .brand-sep {
@@ -764,9 +776,7 @@
     <div class="navbar-inner">
       <div class="nav-left">
         <a class="brand" href="#" onclick="switchView('lab'); return false;">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 3L22 20H2L12 3Z" />
-          </svg>
+          <img src="/logo.png" alt="CSEC-ASTU" class="brand-logo" />
           <span>CSEC-ASTU DEV</span>
         </a>
         <span class="brand-sep" aria-hidden="true"></span>
@@ -865,7 +875,7 @@
         <input
           id="user"
           class="user-input"
-          placeholder="Enter your name (e.g., Jaleta)"
+          placeholder="Enter your name (e.g., Jaa)"
           autocomplete="off"
         />
       </div>
@@ -1002,12 +1012,12 @@
         <div class="info-card">
           <h2>Rate-Limited API (Arcjet Token Bucket)</h2>
           <p>Allows a burst of 5 requests per user, refilling 1 token every 10 seconds. Excess requests fail fast with HTTP <code>429</code> and <code>Retry-After</code> headers.</p>
-          <div class="code-line">GET /api/limited?user=Jaleta</div>
+          <div class="code-line">GET /api/limited?user=Jaa</div>
         </div>
         <div class="info-card">
           <h2>Throttled API (Leaky Bucket Queue)</h2>
           <p>Spaces all incoming requests globally by 1.5 seconds (1500ms). Requests wait in line instead of failing, shedding with HTTP <code>503</code> only if queue backlog exceeds 10s.</p>
-          <div class="code-line">GET /api/throttled?user=Jaleta</div>
+          <div class="code-line">GET /api/throttled?user=Jaa</div>
         </div>
         <div class="info-card">
           <h2>Live Stats</h2>
