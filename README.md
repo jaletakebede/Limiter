@@ -30,6 +30,27 @@ Interactive Express.js + Arcjet demo for demonstrating **Rate Limiting** (`429 T
 
 5. Share the printed LAN URL (`http://<YOUR_LOCAL_IP>:3000`) with attendees on the same Wi-Fi.
 
+## Project Structure
+
+```text
+server.js                     # Express app setup, routes, and 0.0.0.0 LAN listener
+public/index.html             # Live Traffic Lab UI
+src/
+├── config/
+│   ├── env.js                # Loads .env while preserving CLI env overrides
+│   └── arcjet.js             # Arcjet client & Token Bucket rule (capacity: 5, 1 token / 10s)
+├── limiters/
+│   └── leakyBucket.js        # Leaky Bucket queue scheduler (1.5s spacing, 10s max backlog)
+├── routes/
+│   ├── limited.js            # GET /api/limited  (Rate Limiting -> 429)
+│   ├── throttled.js          # GET /api/throttled (Throttling -> delay / 503)
+│   └── stats.js              # GET /api/stats    (Live counters)
+├── state/
+│   └── stats.js              # Shared live traffic counters
+└── utils/
+    └── network.js            # getUserId(req) and getLanUrls(port)
+```
+
 ## Endpoints
 
 - `GET /` — Mobile-friendly Live Traffic Lab UI
