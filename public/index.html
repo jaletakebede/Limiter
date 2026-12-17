@@ -342,7 +342,12 @@
       margin-bottom: 22px;
     }
 
+    .action-wrap {
+      position: relative;
+    }
+
     .action-btn {
+      width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -422,6 +427,106 @@
     .action-btn:hover .action-arrow {
       transform: translateX(2px);
       opacity: 1;
+    }
+
+    /* Hover Explanation Popover */
+    .action-tooltip {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(100% + 10px);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(6px);
+      pointer-events: none;
+      z-index: 30;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    .action-tooltip::after {
+      content: "";
+      position: absolute;
+      left: 28px;
+      top: 100%;
+      border: 7px solid transparent;
+      border-top-color: var(--border-strong);
+    }
+
+    .action-wrap:focus-within .action-tooltip {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (hover: hover) {
+      .action-wrap:hover .action-tooltip {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .tooltip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 9px;
+      margin-bottom: 9px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .tooltip-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+    }
+
+    .tooltip-tag.limit {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red-text);
+    }
+
+    .tooltip-tag.throttle {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-text);
+    }
+
+    .tooltip-rows {
+      display: grid;
+      gap: 6px;
+      font-size: 12.5px;
+    }
+
+    .tooltip-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tooltip-k {
+      color: var(--text-secondary);
+    }
+
+    .tooltip-v {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      text-align: right;
     }
 
     /* Response Stream Panel */
@@ -766,44 +871,96 @@
       </div>
 
       <div class="actions-grid">
-        <button class="action-btn primary" onclick="hit('/api/limited')">
-          <span class="action-left">
-            <span class="action-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                <path d="m9 12 2 2 4-4"></path>
-              </svg>
+        <div class="action-wrap">
+          <div class="action-tooltip" role="tooltip">
+            <div class="tooltip-head">
+              <span>Token Bucket Mechanics</span>
+              <span class="tooltip-tag limit">Hard Cap • 429</span>
+            </div>
+            <div class="tooltip-rows">
+              <div class="tooltip-row">
+                <span class="tooltip-k">Burst capacity</span>
+                <span class="tooltip-v">5 tokens max</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-k">Refill rate</span>
+                <span class="tooltip-v">+1 token / 10s (50s full)</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-k">Bucket scope</span>
+                <span class="tooltip-v">Per user (userId)</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-k">When empty</span>
+                <span class="tooltip-v">Rejects 429 + Retry-After</span>
+              </div>
+            </div>
+          </div>
+          <button class="action-btn primary" onclick="hit('/api/limited')">
+            <span class="action-left">
+              <span class="action-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  <path d="m9 12 2 2 4-4"></path>
+                </svg>
+              </span>
+              <span>
+                <div class="action-title">Rate-Limited API</div>
+                <div class="action-sub">Arcjet Token Bucket (429)</div>
+              </span>
             </span>
-            <span>
-              <div class="action-title">Rate-Limited API</div>
-              <div class="action-sub">Arcjet Token Bucket (429)</div>
-            </span>
-          </span>
-          <svg class="action-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14"></path>
-            <path d="m12 5 7 7-7 7"></path>
-          </svg>
-        </button>
+            <svg class="action-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </button>
+        </div>
 
-        <button class="action-btn secondary" onclick="hit('/api/throttled')">
-          <span class="action-left">
-            <span class="action-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
-                <path d="M2 12l10 5 10-5"></path>
-                <path d="M2 17l10 5 10-5"></path>
-              </svg>
+        <div class="action-wrap">
+          <div class="action-tooltip" role="tooltip">
+            <div class="tooltip-head">
+              <span>Leaky Bucket Queue</span>
+              <span class="tooltip-tag throttle">Traffic Shaping</span>
+            </div>
+            <div class="tooltip-rows">
+              <div class="tooltip-row">
+                <span class="tooltip-k">Process rate</span>
+                <span class="tooltip-v">1 req every 1.5s (1500ms)</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-k">Burst behavior</span>
+                <span class="tooltip-v">Queues &amp; delays smoothly</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-k">Overflow limit</span>
+                <span class="tooltip-v">Sheds 503 if wait &gt; 10s</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-k">Queue scope</span>
+                <span class="tooltip-v">Global shared server queue</span>
+              </div>
+            </div>
+          </div>
+          <button class="action-btn secondary" onclick="hit('/api/throttled')">
+            <span class="action-left">
+              <span class="action-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                  <path d="M2 12l10 5 10-5"></path>
+                  <path d="M2 17l10 5 10-5"></path>
+                </svg>
+              </span>
+              <span>
+                <div class="action-title">Throttled API</div>
+                <div class="action-sub">Leaky Bucket Queue (Delay)</div>
+              </span>
             </span>
-            <span>
-              <div class="action-title">Throttled API</div>
-              <div class="action-sub">Leaky Bucket Queue (Delay)</div>
-            </span>
-          </span>
-          <svg class="action-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14"></path>
-            <path d="m12 5 7 7-7 7"></path>
-          </svg>
-        </button>
+            <svg class="action-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </button>
+        </div>
       </div>
 
       <div class="stream-card">
